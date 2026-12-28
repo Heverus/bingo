@@ -1,0 +1,7 @@
+shots/
+*.tmp
+__pycache__/
+*.jks
+*.keystore
+loja/android/build/
+loja/material-google-play.zip

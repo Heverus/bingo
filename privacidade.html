@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade · Bingo da Família</title>
+<meta name="theme-color" content="#0A1024">
+<style>
+:root{--bg:#0A1024;--card:#131C38;--line:#27345C;--txt:#F2F5FB;--mut:#93A0BF;--gold:#F2C14E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:34px 20px 70px}
+a{color:var(--gold)}
+.marca{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;color:var(--txt)}
+.marca span{width:26px;height:26px;border-radius:50%;background:#FBF6E9;border:2px solid var(--gold);color:#17203A;display:grid;place-items:center;font:800 12px Georgia,serif}
+h1{font-size:30px;letter-spacing:-.02em;margin:26px 0 6px}
+h2{font-size:19px;margin:30px 0 8px}
+p,li{color:#D5DCE6}
+.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:18px}
+ul{padding-left:22px}
+code{background:#1B2647;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="index.html"><span>B</span>Bingo da Família</a>
+  <h1>Política de Privacidade</h1>
+  <div class="mut">Última atualização: 23 de dezembro de 2026 · versão do app 1.0.0</div>
+
+  <div class="box">
+    <b>Resumo:</b> o Bingo da Família funciona inteiro no seu aparelho. Os bingos, as cartelas e os números
+    sorteados ficam guardados apenas no armazenamento local do navegador/app. Não há cadastro, login,
+    servidor nosso, anúncios nem rastreamento.
+  </div>
+
+  <h2>1. Quem somos</h2>
+  <p>O Bingo da Família é um aplicativo para sortear números de bingo, gerar cartelas e conferir o bingo.
+     Responsável: <b>Henrique de Carvalho Pinto</b> — <a href="mailto:hcp001@gmail.com">hcp001@gmail.com</a>.</p>
+
+  <h2>2. Dados que o app trata</h2>
+  <ul>
+    <li><b>Conteúdo que você cria:</b> nome do bingo, tipo (75 ou 90 bolas), padrão da rodada, cartelas geradas,
+        nomes de quem usa cada cartela, números sorteados e o resultado do bingo validado.
+        Tudo é gravado <b>somente no seu aparelho</b> (<code>localStorage</code> do navegador ou do app).</li>
+    <li><b>Sorteio:</b> os números são sorteados no próprio aparelho com gerador aleatório criptográfico do sistema
+        (Web Crypto). Nada é enviado para a nuvem.</li>
+    <li><b>Nenhum dado pessoal</b> é solicitado: não pedimos e-mail, telefone, CPF, localização, contatos, fotos
+        nem identificadores de publicidade.</li>
+  </ul>
+
+  <h2>3. Compartilhamento</h2>
+  <p>O app não envia dados para servidores próprios. Quando você toca em <b>Compartilhar</b> (cartela ou card de
+     bingo), a imagem é gerada no aparelho e entregue ao aplicativo que você escolher (WhatsApp, Galeria etc.).
+     Nesse caso valem as políticas do app de destino. A opção <b>Imprimir / PDF</b> usa o serviço de impressão do
+     próprio sistema.</p>
+
+  <h2>4. Serviços opcionais de terceiros</h2>
+  <p>O código prevê uma integração opcional de métricas (PostHog) que só é ativada se uma chave for configurada
+     pelo responsável da instalação no bloco <code>CONFIG</code> do <code>index.html</code>. Na instalação padrão
+     publicada, ela está <b>desligada</b> — e, mesmo ligada, não envia o conteúdo dos bingos.</p>
+
+  <h2>5. Retenção e exclusão</h2>
+  <p>Os dados ficam no seu aparelho até você apagar um bingo no app (menu <b>··· → Apagar este bingo</b>),
+     limpar os dados do aplicativo/navegador ou desinstalar o app. Como não há cópia em servidor, não há nada
+     a excluir do nosso lado.</p>
+
+  <h2>6. Permissões</h2>
+  <p>O app não pede permissões do sistema. Imprimir e compartilhar usam os seletores do próprio Android, e o
+     funcionamento offline é garantido por um cache local do próprio app.</p>
+
+  <h2>7. Crianças</h2>
+  <p>O Bingo da Família pode ser usado em família, inclusive por crianças acompanhadas, e não coleta dados de
+     ninguém — nem de crianças.</p>
+
+  <h2>8. Segurança</h2>
+  <p>Como os dados não saem do aparelho, a proteção acompanha a do próprio dispositivo (bloqueio de tela, backup
+     do sistema).</p>
+
+  <h2>9. Alterações</h2>
+  <p>Se esta política mudar, a data acima será atualizada e a nova versão passará a valer com a atualização do app.</p>
+
+  <h2>10. Contato</h2>
+  <p>Dúvidas ou pedidos: <a href="mailto:hcp001@gmail.com">hcp001@gmail.com</a>.</p>
+
+  <div class="mut" style="margin-top:34px"><a href="index.html">← voltar para o Bingo da Família</a></div>
+</main>
+</body>
+</html>

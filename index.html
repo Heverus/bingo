@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo da Família · sortear, cartelas e bingo validado</title>
+<meta name="description" content="Bingo da Família: gere cartelas de 75 ou 90 bolas, sorteie os números com animação, confira e valide o bingo. Funciona offline, sem cadastro e sem anúncios.">
+<meta name="theme-color" content="#0A1024">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bingo">
+<link rel="canonical" href="https://heverus.github.io/bingo/">
+<meta property="og:title" content="Bingo da Família · sortear, cartelas e bingo validado">
+<meta property="og:description" content="Cartelas de 75 e 90 bolas, sorteio animado, conferência automática e bingo validado. Offline e sem cadastro.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heverus.github.io/bingo/">
+<meta property="og:image" content="https://heverus.github.io/bingo/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0A1024; --bg2:#0E1630; --card:#131C38; --card2:#1B2647; --line:#27345C;
+  --txt:#F2F5FB; --mut:#93A0BF; --gold:#F2C14E; --gold2:#D69A26; --gold-ink:#2A1E05;
+  --paper:#FBF6E9; --ink:#17203A; --red:#E4572E; --green:#4ED8A0;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-height:48px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.16)}
+h1,h2,h3{margin:0;line-height:1.15}
+.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.topo{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;background:linear-gradient(180deg,rgba(10,16,36,.97) 70%,rgba(10,16,36,0));backdrop-filter:blur(10px)}
+.topo .marca{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
+.topo .bolinha{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--paper) 45%,#e0c27a);border:2px solid var(--gold);color:var(--ink);display:grid;place-items:center;font:800 12px Georgia,serif}
+.voltar{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+main{flex:1;padding:4px 16px calc(112px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card+.card{margin-top:12px}
+.tit{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:22px 4px 8px}
+.tit:first-child{margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;border-radius:15px;font-weight:700;font-size:16px;padding:0 18px;transition:transform .08s ease}
+.btn:active{transform:scale(.985)}
+.btn-gold{background:linear-gradient(180deg,#FFD873,var(--gold) 55%,#E0AE38);color:var(--gold-ink);box-shadow:0 8px 22px rgba(242,193,78,.22)}
+.btn-s{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn-g{background:transparent;color:var(--mut);min-height:44px;font-size:15px;font-weight:600}
+.btn-sm{min-height:44px;font-size:15px;border-radius:12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.linha{display:flex;align-items:center;gap:12px}
+.linha+.linha{margin-top:10px}
+.ap{flex:1;min-width:0}
+.mut{color:var(--mut)}
+.peq{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:650;color:var(--txt)}
+.chip.on{background:rgba(242,193,78,.16);border-color:var(--gold);color:var(--gold)}
+.et{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:rgba(242,193,78,.13);padding:4px 9px;border-radius:99px}
+.et.verde{color:var(--green);background:rgba(78,216,160,.13)}
+/* bola grande */
+.bolaAtual{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 4px}
+.bola{position:relative;width:184px;height:184px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0%,var(--paper) 42%,#e6c880 100%);border:7px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 -14px 26px rgba(160,125,40,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);transition:transform .12s ease}
+.bola .let{font:800 26px Georgia,serif;color:var(--gold2);line-height:1;height:26px}
+.bola .num{font:800 84px/1 Georgia,serif;letter-spacing:-.02em}
+.bola.girando{animation:pula .55s cubic-bezier(.2,1.6,.4,1)}
+.bola.vazia{background:radial-gradient(circle at 32% 26%,#2a3766,#151d3a 65%);border-color:#334473;box-shadow:none;color:var(--mut)}
+.bola.vazia .num{font-size:44px;font-weight:700}
+@keyframes pula{0%{transform:scale(.86) rotate(-6deg)}60%{transform:scale(1.05) rotate(3deg)}100%{transform:none}}
+.historico{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.historico::-webkit-scrollbar{display:none}
+.mini{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font:700 13px Georgia,serif;color:var(--txt)}
+.mini.ult{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+/* tabuleiro */
+.tab75{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tab90{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.tabcol{display:grid;gap:6px}
+.tab90 .tabcol{gap:4px}
+.tabLetra{text-align:center;font:800 18px Georgia,serif;color:var(--gold);padding-bottom:2px}
+.cel{display:grid;place-items:center;aspect-ratio:1;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--mut);min-width:0}
+.tab90 .cel{font-size:11px;border-radius:7px;aspect-ratio:auto;padding:7px 0}
+.cel.on{background:rgba(242,193,78,.18);border-color:var(--gold);color:var(--gold)}
+.cel.ult{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+/* cartela */
+.cart75{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-width:0}
+.cart75 .cc,.cart90 .cc{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:var(--paper);color:var(--ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.cart75 .cc.livre{background:var(--gold);color:var(--gold-ink);font:800 10px Georgia,serif;letter-spacing:.06em}
+.cart75 .cc.on,.cart90 .cc.on{background:var(--gold);color:var(--gold-ink);box-shadow:inset 0 0 0 2px var(--gold2)}
+.cart90{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;min-width:0}
+.cart90 .cc{aspect-ratio:1;border-radius:5px;font-size:12px}
+.cart90 .cc.vazio{background:transparent}
+.miniCart{display:block;width:100%;min-width:0;overflow:hidden;background:var(--paper);border-radius:12px;padding:7px;text-align:left}
+.miniCart .cap{display:flex;justify-content:space-between;align-items:center;font:800 12px Georgia,serif;color:var(--ink);margin-bottom:5px}
+.miniCart .cart75{gap:3px}
+.miniCart .cart75 .cc,.miniCart .cart90 .cc{font-size:8.5px;border-radius:4px}
+.miniCart .cart75 .cc.livre{font-size:6px}
+.miniCart .cart90{gap:2px}
+.miniCart .cart90 .cc{font-size:7px}
+.cartGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* sheet */
+.sheetWrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheetWrap[hidden]{display:none}
+.sheetBg{position:absolute;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(2px)}
+.sheet{position:relative;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:sobe .22s ease}
+@keyframes sobe{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.puxa{width:42px;height:4px;border-radius:99px;background:#33436e;margin:4px auto 14px}
+/* barra inferior */
+.barraInf{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(10,16,36,.99) 60%,rgba(10,16,36,.88));backdrop-filter:blur(14px);border-top:1px solid rgba(39,52,92,.75)}
+.barraInf .dentro{max-width:560px;margin:0 auto;display:flex;gap:6px}
+.aba{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;color:var(--mut);font-size:11.5px;font-weight:650}
+.aba.on{color:var(--gold);background:rgba(242,193,78,.10)}
+.aba svg{width:23px;height:23px}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:80;background:#F2F5FB;color:#0A1024;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s ease;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.vazio{text-align:center;padding:26px 18px;color:var(--mut)}
+.vazio h3{color:var(--txt);font-size:18px;margin-bottom:6px}
+.divisor{height:1px;background:var(--line);margin:12px 0}
+.dist{display:grid;gap:9px}
+.rodape{color:var(--mut);font-size:12.5px;text-align:center;margin:26px 0 8px}
+a{color:var(--gold)}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:70;display:none}
+.bannerBingo{background:linear-gradient(140deg,#3a2c08,#1d1603 70%);border:1px solid var(--gold);border-radius:var(--r);padding:14px 16px}
+.statusPad{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:14.5px}
+.statusPad .ok{color:var(--green);font-weight:700}
+.statusPad .falta{color:var(--mut)}
+/* impressão */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  .app,.barraInf,.sheetWrap,.toast,#confete{display:none!important}
+  body{background:#fff;color:#000}
+  #print{display:block}
+  .p-head{font:700 13px Arial;margin:0 0 8mm;color:#333;display:flex;justify-content:space-between}
+  .p-lista{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .p-lista.t90{grid-template-columns:1fr 1fr 1fr}
+  .p-cart{break-inside:avoid;border:1.5px solid #222;border-radius:4mm;padding:4mm;page-break-inside:avoid}
+  .p-cart h4{margin:0 0 3mm;font:800 13px Georgia,serif;display:flex;justify-content:space-between}
+  .p-cart h4 span{font:600 10px Arial;color:#555}
+  .p-g75{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm}
+  .p-g90{display:grid;grid-template-columns:repeat(9,1fr);gap:1mm}
+  .p-c{aspect-ratio:1;border:1px solid #444;border-radius:1.5mm;display:grid;place-items:center;font:700 15px Arial;color:#111}
+  .p-lista.t90 .p-c{font-size:11px;border-radius:1mm}
+  .p-c.livre{background:#eee;font:700 7px Arial;letter-spacing:.05em}
+  .p-c.vazio{border:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo" id="topo"></header>
+  <main id="vista"></main>
+</div>
+<nav class="barraInf" id="barra" aria-label="Navegação principal"></nav>
+<div class="sheetWrap" id="sheet" hidden><div class="sheetBg" data-act="fecharSheet"></div><div class="sheet" id="sheetConteudo" role="dialog" aria-modal="true"></div></div>
+<canvas id="confete"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
+
+<script>
+/* CONFIG opcional (grátis): POSTHOG_KEY liga métricas. Vazio = desligado. Nada sai do aparelho. */
+const CONFIG = { POSTHOG_KEY:'', POSTHOG_HOST:'https://us.i.posthog.com' };
+
+const CHAVE='bingo.v1', VERSAO='1.0.0';
+const $=(s,el=document)=>el.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const LETRAS=['B','I','N','G','O'];
+const PADROES={
+  75:[['linha','Linha'],['coluna','Coluna'],['diagonal','Diagonal'],['x','X'],['cantos','4 cantos'],['cheia','Cartela cheia']],
+  90:[['linha','Linha'],['cheia','Cartela cheia']]
+};
+const PADRAO_ROTULO={linha:'Linha',coluna:'Coluna',diagonal:'Diagonal',x:'X',cantos:'4 cantos',cheia:'Cartela cheia'};
+
+/* ── estado ── */
+let DB = carregar();
+let UI = { view:'home', aba:'sortear', sheet:null, conferir:null, auto:false };
+let autoTimer=null;
+
+function carregar(){
+  try{
+    const d=JSON.parse(localStorage.getItem(CHAVE)||'{}');
+    if(!d||typeof d!=='object') throw 0;
+    return {bingos:Array.isArray(d.bingos)?d.bingos:[], atual:d.atual||null};
+  }catch(e){ return {bingos:[],atual:null}; }
+}
+function salvar(){ try{ localStorage.setItem(CHAVE, JSON.stringify(DB)); }catch(e){ toast('Memória cheia — apague um bingo antigo'); } }
+const bAtual=()=>DB.bingos.find(b=>b.id===DB.atual)||null;
+const bolas=tipo=>Array.from({length:tipo},(_,i)=>i+1);
+
+function novoBingo(nome,tipo){
+  const b={ id:uid(), nome:(nome||'Bingo').slice(0,40), tipo:tipo===90?90:75, padrao:'linha',
+            criado:Date.now(), sorteados:[], cartelas:[], validacao:null, voz:false };
+  DB.bingos.unshift(b); DB.atual=b.id; salvar(); return b;
+}
+
+/* ── aleatoriedade (crypto) ── */
+function sorteiaInt(n){ if(n<=0) return 0; const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+function embaralha(arr){ for(let i=arr.length-1;i>0;i--){ const j=sorteiaInt(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+/* ── cartelas ── */
+function novaCartela75(){
+  const g=Array.from({length:5},()=>Array(5).fill(0));
+  for(let c=0;c<5;c++){
+    const pool=[]; for(let k=1;k<=15;k++) pool.push(c*15+k);
+    embaralha(pool);
+    for(let r=0;r<5;r++) g[r][c]=pool[r];
+  }
+  g[2][2]=0; // LIVRE
+  return g.flat();
+}
+function novaCartela90(){
+  for(let tent=0;tent<300;tent++){
+    const counts=Array(9).fill(1); let resta=6;
+    while(resta>0){ const c=sorteiaInt(9); if(counts[c]<3){ counts[c]++; resta--; } }
+    const linhas=[0,0,0]; const colRows=[];
+    for(let c=0;c<9;c++){
+      const rr=embaralha([0,1,2]).slice(0,counts[c]);
+      colRows.push(rr); rr.forEach(x=>linhas[x]++);
+    }
+    if(linhas.some(x=>x!==5)) continue;
+    const g=[Array(9).fill(0),Array(9).fill(0),Array(9).fill(0)];
+    for(let c=0;c<9;c++){
+      const pool=[]; for(let k=1;k<=10;k++) pool.push(c*10+k);
+      embaralha(pool);
+      colRows[c].forEach((r,i)=>{ g[r][c]=pool[i]; });
+    }
+    if(g.flat().filter(Boolean).length!==15) continue;
+    return g;
+  }
+  throw new Error('falha ao gerar cartela de 90 bolas');
+}
+function chaveCartela(b, nums){
+  const arr = b.tipo===75 ? nums.filter(Boolean) : nums.flat().filter(Boolean);
+  return arr.slice().sort((x,y)=>x-y).join(',');
+}
+function gerarCartelas(b, qtd){
+  qtd = Math.max(1, Math.min(500, qtd|0));
+  const existentes=new Set(b.cartelas.map(c=>chaveCartela(b,c.nums)));
+  let n = b.cartelas.reduce((m,c)=>Math.max(m,c.n),0);
+  let feitos=0, guard=0;
+  while(feitos<qtd && guard<qtd*80){
+    guard++;
+    const nums = b.tipo===75 ? novaCartela75() : novaCartela90();
+    const chave = chaveCartela(b, nums);
+    if(existentes.has(chave)) continue;
+    existentes.add(chave); n++; feitos++;
+    b.cartelas.push({ id:uid(), n, nums, dono:'' });
+  }
+  return feitos;
+}
+
+/* ── padrões e conferência ── */
+function faltasEm(cells, S){ let f=0; for(const v of cells) if(v && !S.has(v)) f++; return f; }
+
+function checa(b, cartela, padrao){
+  const S = new Set(b.sorteados);
+  if(b.tipo===75){
+    const g=cartela.nums;
+    const linhas=[], cols=[], d1=[], d2=[];
+    for(let r=0;r<5;r++) linhas.push(Array.from({length:5},(_,c)=>g[r*5+c]));
+    for(let c=0;c<5;c++) cols.push(Array.from({length:5},(_,r)=>g[r*5+c]));
+    for(let i=0;i<5;i++){ d1.push(g[i*5+i]); d2.push(g[i*5+(4-i)]); }
+    const cantos=[g[0],g[4],g[20],g[24]];
+    const cheia=g.filter(Boolean);
+    const grupos={linha:linhas, coluna:cols, diagonal:[d1,d2]};
+    if(padrao==='x'){ const f=faltasEm([...new Set([...d1,...d2])],S); return {ok:f===0, faltam:f, onde:'X'}; }
+    if(padrao==='cantos'){ const f=faltasEm(cantos,S); return {ok:f===0, faltam:f, onde:'4 cantos'}; }
+    if(padrao==='cheia'){ const f=faltasEm(cheia,S); return {ok:f===0, faltam:f, onde:'cartela cheia'}; }
+    const gr=grupos[padrao]||linhas;
+    let melhor=0;
+    gr.forEach((l,i)=>{ if(faltasEm(l,S) < faltasEm(gr[melhor],S)) melhor=i; });
+    const f=faltasEm(gr[melhor],S);
+    const onde = padrao==='linha' ? 'linha '+(melhor+1) : padrao==='coluna' ? 'coluna '+(melhor+1) : (melhor===0?'diagonal principal':'diagonal secundária');
+    return {ok:f===0, faltam:f, onde};
+  }
+  // 90 bolas
+  if(padrao==='cheia'){ const f=faltasEm(cartela.nums.flat(),S); return {ok:f===0, faltam:f, onde:'cartela cheia'}; }
+  let melhor=0;
+  cartela.nums.forEach((l,i)=>{ if(faltasEm(l,S)<faltasEm(cartela.nums[melhor],S)) melhor=i; });
+  const f=faltasEm(cartela.nums[melhor],S);
+  return {ok:f===0, faltam:f, onde:'linha '+(melhor+1)};
+}
+function todosStatus(b, cartela){
+  return PADROES[b.tipo].map(([k,rot])=>({k,rot,...checa(b,cartela,k)}));
+}
+function cartelasComBingo(b){
+  return b.cartelas.filter(c=>checa(b,c,b.padrao).ok);
+}
+
+/* ── sorteio ── */
+function partes(n,tipo){ return tipo===75 ? {let:LETRAS[Math.floor((n-1)/15)], num:String(n)} : {let:'', num:String(n)}; }
+function rotulo(n,tipo){ const p=partes(n,tipo); return p.let ? p.let+' '+p.num : p.num; }
+
+function sortear(){
+  const b=bAtual(); if(!b) return;
+  if(b.validacao){ toast('Bingo já validado — comece uma nova rodada'); return; }
+  const restantes=bolas(b.tipo).filter(n=>!b.sorteados.includes(n));
+  if(!restantes.length){ UI.auto=false; toast('Todas as bolas já saíram'); render(); return; }
+  const n=restantes[sorteiaInt(restantes.length)];
+  b.sorteados.push(n); salvar(); render();
+  animarSorteio(b, n);
+  falar(b, n);
+  posthog('sorteio',{tipo:b.tipo,n});
+  if(UI.auto) agendarAuto();
+}
+function desfazer(){
+  const b=bAtual(); if(!b||!b.sorteados.length) return;
+  b.sorteados.pop(); if(b.validacao) b.validacao=null;
+  salvar(); render(); toast('Último número devolvido');
+}
+function animarSorteio(b, n){
+  const elNum=$('#bolaAtual .num'), elLet=$('#bolaAtual .let');
+  if(!elNum) return;
+  const bola=$('#bolaAtual .bola');
+  if(bola){ bola.classList.add('girando'); setTimeout(()=>bola.classList.remove('girando'), 620); }
+  const alvo=partes(n,b.tipo);
+  let i=0;
+  clearInterval(animarSorteio.t);
+  animarSorteio.t=setInterval(()=>{
+    i++;
+    if(i>=7){ clearInterval(animarSorteio.t); elNum.textContent=alvo.num; if(elLet) elLet.textContent=alvo.let; return; }
+    const r=1+sorteiaInt(b.tipo), p=partes(r,b.tipo);
+    elNum.textContent=p.num; if(elLet) elLet.textContent=p.let;
+  },60);
+}
+function agendarAuto(){
+  clearTimeout(autoTimer);
+  const b=bAtual(); if(!b||!UI.auto) return;
+  autoTimer=setTimeout(()=>{
+    const bb=bAtual();
+    if(bb && UI.auto && UI.view==='jogo' && UI.aba==='sortear' && !bb.validacao) sortear();
+  },4500);
+}
+
+/* ── voz ── */
+function falarTexto(t){
+  if(!('speechSynthesis' in window)) return;
+  try{ const u=new SpeechSynthesisUtterance(t); u.lang='pt-BR'; u.rate=0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+function falar(b, n){
+  if(!b.voz) return;
+  const p=partes(n,b.tipo); falarTexto(p.let ? p.let+', '+n : String(n));
+}
+
+/* ── confete ── */
+function soltarConfete(){
+  const cv=$('#confete'); if(!cv) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const W=cv.width=innerWidth, H=cv.height=innerHeight;
+  const ctx=cv.getContext('2d');
+  const cores=['#F2C14E','#E4572E','#FBF6E9','#4ED8A0','#7FD1FF'];
+  const parts=Array.from({length:140},()=>({
+    x:Math.random()*W, y:-20-Math.random()*H*0.3, vx:(Math.random()-.5)*2.4, vy:2+Math.random()*3.4,
+    s:5+Math.random()*7, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.24, c:cores[Math.floor(Math.random()*cores.length)]
+  }));
+  cv.style.display='block'; const ini=performance.now(); const dur=2600;
+  (function passo(t){
+    const dt=Math.min(1,(t-ini)/1000);
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{ p.x+=p.vx*3; p.y+=p.vy*3; p.r+=p.vr*3; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); ctx.restore(); });
+    if(t-ini<dur) requestAnimationFrame(passo); else { ctx.clearRect(0,0,W,H); cv.style.display='none'; }
+  })(ini);
+}
+
+/* ── imagem para compartilhar (canvas → PNG) ── */
+function imagemCartela(b, cartela, modo='cartela'){
+  const W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const g=cv.getContext('2d');
+  g.fillStyle='#0A1024'; g.fillRect(0,0,W,H);
+  const rg=g.createRadialGradient(W*0.15,-H*0.1,40,W*0.15,-H*0.1,W*1.2);
+  rg.addColorStop(0,'rgba(242,193,78,.28)'); rg.addColorStop(1,'rgba(10,16,36,0)');
+  g.fillStyle=rg; g.fillRect(0,0,W,H);
+
+  g.fillStyle='#F2C14E'; g.font='700 38px Georgia, serif'; g.fillText('BINGO DA FAMÍLIA', 64, 96);
+  g.fillStyle='#93A0BF'; g.font='400 28px Arial'; g.fillText((b.nome||'Bingo')+'  ·  '+(b.tipo===75?'75 bolas':'90 bolas'), 64, 140);
+
+  if(modo==='bingo'){
+    g.fillStyle='#F2C14E'; g.font='800 110px Georgia, serif'; g.fillText('BINGO!', 64, 262);
+    const v=b.validacao||{};
+    g.fillStyle='#F2F5FB'; g.font='600 34px Arial';
+    g.fillText('Cartela '+cartela.n+'  ·  '+(v.onde||''), 64, 318);
+    g.fillStyle='#93A0BF'; g.font='400 28px Arial';
+    g.fillText((v.numeros||b.sorteados.length)+' números sorteados', 64, 360);
+  } else {
+    g.fillStyle='#F2F5FB'; g.font='700 54px Georgia, serif'; g.fillText('Cartela '+cartela.n, 64, 232);
+    if(cartela.dono){ g.fillStyle='#93A0BF'; g.font='400 30px Arial'; g.fillText(cartela.dono, 64, 276); }
+  }
+
+  const S=new Set(b.sorteados);
+  const topo = modo==='bingo' ? 400 : (cartela.dono ? 330 : 290);
+  const larg = W-128;
+  if(b.tipo===75){
+    const cs = larg/5, t=cs-14, y0=topo;
+    g.fillStyle='#F2C14E'; g.font='800 30px Georgia, serif';
+    LETRAS.forEach((l,c)=> g.fillText(l, 64 + c*cs + (t-20)/2, y0-10));
+    cartela.nums.forEach((v,i)=>{
+      const r=Math.floor(i/5), c=i%5;
+      const x=64+c*cs, y=y0+r*(t+14);
+      if(v===0){ g.fillStyle='#F2C14E'; rr(g,x,y,t,t,16); g.fillStyle='#2A1E05'; g.font='800 22px Georgia, serif'; g.textAlign='center'; g.fillText('LIVRE', x+t/2, y+t/2+8); g.textAlign='left'; return; }
+      const marcado=S.has(v);
+      g.fillStyle = marcado ? '#F2C14E' : '#FBF6E9'; rr(g,x,y,t,t,16);
+      g.fillStyle = marcado ? '#2A1E05' : '#17203A';
+      g.font='700 54px Georgia, serif'; g.textAlign='center'; g.fillText(String(v), x+t/2, y+t/2+19); g.textAlign='left';
+    });
+  } else {
+    const cs = larg/9, t=cs-8, alt=150, y0=topo;
+    cartela.nums.forEach((linha,r)=> linha.forEach((v,c)=>{
+      const x=64+c*cs, y=y0+r*(alt+12);
+      if(!v) return;
+      const marcado=S.has(v);
+      g.fillStyle = marcado ? '#F2C14E' : '#FBF6E9'; rr(g,x,y,t,alt,14);
+      g.fillStyle = marcado ? '#2A1E05' : '#17203A';
+      g.font='700 44px Georgia, serif'; g.textAlign='center'; g.fillText(String(v), x+t/2, y+alt/2+15); g.textAlign='left';
+    }));
+  }
+
+  g.fillStyle='#93A0BF'; g.font='400 26px Arial';
+  g.fillText('heverus.github.io/bingo', 64, H-56);
+  g.textAlign='right'; g.fillText(modo==='bingo'?'bingo validado':'boa sorte!', W-64, H-56); g.textAlign='left';
+  return cv;
+}
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); g.fill(); }
+
+async function compartilharCanvas(cv, texto){
+  const blob = await new Promise(res=>cv.toBlob(res,'image/png'));
+  if(!blob){ toast('Não deu para gerar a imagem'); return; }
+  const file=new File([blob],'bingo.png',{type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], text:texto}); return; }catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='bingo.png'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000); toast('Imagem salva');
+}
+
+/* ── impressão ── */
+function imprimirCartelas(b){
+  const lista = b.cartelas.length ? b.cartelas : [];
+  if(!lista.length){ toast('Gere as cartelas antes de imprimir'); return; }
+  const html = lista.map(c=>{
+    const grade = b.tipo===75
+      ? `<div class="p-g75">${c.nums.map(v=> v===0 ? '<div class="p-c livre">LIVRE</div>' : '<div class="p-c">'+v+'</div>').join('')}</div>`
+      : `<div class="p-g90">${c.nums.flat().map(v=> v ? '<div class="p-c">'+v+'</div>' : '<div class="p-c vazio"></div>').join('')}</div>`;
+    return `<div class="p-cart"><h4>Cartela ${String(c.n).padStart(2,'0')} <span>${esc(c.dono||b.nome||'')}</span></h4>${grade}</div>`;
+  }).join('');
+  $('#print').innerHTML = `<div class="p-head"><span>Bingo da Família · ${esc(b.nome||'')}</span><span>${b.tipo} bolas · heverus.github.io/bingo</span></div>
+    <div class="p-lista ${b.tipo===90?'t90':''}">${html}</div>`;
+  posthog('imprimir',{cartelas:lista.length});
+  window.print();
+}
+
+/* ── ícones ── */
+const ICO={
+  voltar:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  mais:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
+  sortear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8.2a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6z" fill="currentColor" stroke="none"/></svg>',
+  cartelas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M8.2 4.5v15M12 4.5v15M15.8 4.5v15M3.5 9.5h17M3.5 14.5h17"/></svg>',
+  conferir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1z"/></svg>',
+  novo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  ajuda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>',
+  lixo:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 12h10l1-12M10 11v6M14 11v6"/></svg>',
+  share:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M5 14v4.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V14"/></svg>',
+  print:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v6H7z"/></svg>'
+};
+
+/* ── topo e barra ── */
+function desenhaTopo(){
+  const t=$('#topo'), b=bAtual();
+  if(UI.view==='jogo' && b){
+    t.innerHTML=`<button class="voltar" data-act="irHome" aria-label="Voltar">${ICO.voltar}</button>
+      <div class="ap" style="min-width:0">
+        <div style="font-weight:750;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.nome)}</div>
+        <div class="mut peq num">${b.tipo===75?'75 bolas':'90 bolas'} · ${b.cartelas.length} cartela${b.cartelas.length===1?'':'s'} · ${b.sorteados.length} sorteado${b.sorteados.length===1?'':'s'}</div>
+      </div>
+      <button class="voltar" data-act="menu" aria-label="Opções">${ICO.mais}</button>`;
+  }else{
+    t.innerHTML=`<div class="marca"><span class="bolinha">B</span> Bingo da Família</div>`;
+  }
+}
+function desenhaBarra(){
+  const b=$('#barra'), bg=bAtual();
+  if(UI.view==='jogo' && bg){
+    const abas=[['sortear','Sortear',ICO.sortear],['cartelas','Cartelas',ICO.cartelas],['conferir','Conferir',ICO.conferir]];
+    b.innerHTML=`<div class="dentro">${abas.map(([k,rot,ic])=>`<button class="aba ${UI.aba===k?'on':''}" data-act="aba" data-v="${k}">${ic}<span>${rot}</span></button>`).join('')}</div>`;
+  }else{
+    const abas=[['home','Bingos',ICO.home],['novo','Novo',ICO.novo],['ajuda','Ajuda',ICO.ajuda]];
+    b.innerHTML=`<div class="dentro">${abas.map(([k,rot,ic])=>`<button class="aba ${UI.view===k?'on':''}" ${k==='novo'?'data-act="abrirNovo"':`data-act="ir" data-v="${k}"`}>${ic}<span>${rot}</span></button>`).join('')}</div>`;
+  }
+}
+
+/* ── telas ── */
+function telaHome(){
+  const bingos=[...DB.bingos].sort((a,b)=>b.criado-a.criado);
+  const atual=bAtual();
+  let h=`
+    <div class="card" style="background:linear-gradient(150deg,#1D2A57,#131C38 65%);border-color:#31416F">
+      <span class="et">Grátis · sem cadastro · offline</span>
+      <h2 class="serif" style="font-size:28px;margin:10px 0 6px">Bingo da<br>Família</h2>
+      <div class="mut peq">Gere as cartelas, sorteie com animação e valide o bingo na hora.</div>
+      <div class="dist" style="margin-top:16px">
+        <button class="btn btn-gold" data-act="abrirNovo">${ICO.novo} Novo bingo</button>
+        ${atual ? `<button class="btn btn-s" data-act="continuar">${ICO.sortear} Continuar: ${esc(atual.nome)}</button>` : ''}
+      </div>
+    </div>`;
+  if(bingos.length){
+    h+=`<div class="tit">Seus bingos</div>`;
+    h+=bingos.map(b=>{
+      const dt=new Date(b.criado).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+      return `<button class="card" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px" data-act="abrir" data-id="${b.id}">
+        <span class="bolinha" style="width:38px;height:38px;font-size:14px">${b.tipo===75?'75':'90'}</span>
+        <span class="ap" style="min-width:0">
+          <span style="font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.nome)}</span>
+          <span class="mut peq">${dt} · ${b.cartelas.length} cartela${b.cartelas.length===1?'':'s'} · ${b.sorteados.length} sorteado${b.sorteados.length===1?'':'s'}</span>
+        </span>
+        ${b.validacao?'<span class="et verde">bingo</span>':''}
+      </button>`;
+    }).join('');
+  }else{
+    h+=`<div class="vazio"><h3>Nenhum bingo ainda</h3><div class="peq">Toque em “Novo bingo”, escolha 75 ou 90 bolas e pronto: cartelas na tela e sorteio no celular.</div></div>`;
+  }
+  h+=`<div class="rodape">Bingo da Família ${VERSAO} · funciona offline · <a href="privacidade.html">privacidade</a></div>`;
+  return h;
+}
+
+function cartelaHtml(b, cartela, opts={}){
+  const S=new Set(b.sorteados);
+  const marcar = opts.marcar !== false;
+  if(b.tipo===75){
+    return `<div class="cart75">${cartela.nums.map(v=>{
+      if(v===0) return '<div class="cc livre">LIVRE</div>';
+      return `<div class="cc ${marcar && S.has(v)?'on':''}">${v}</div>`;
+    }).join('')}</div>`;
+  }
+  return `<div class="cart90">${cartela.nums.flat().map(v=>{
+    if(!v) return '<div class="cc vazio"></div>';
+    return `<div class="cc ${marcar && S.has(v)?'on':''}">${v}</div>`;
+  }).join('')}</div>`;
+}
+function miniCartela(b, c){
+  return `<button class="miniCart" data-act="verCartela" data-id="${c.id}">
+    <span class="cap"><span>${String(c.n).padStart(2,'0')}</span><span class="mut" style="font:600 10px system-ui">${c.dono?esc(c.dono.slice(0,10)):''}</span></span>
+    ${cartelaHtml(b,c,{marcar:true})}
+  </button>`;
+}
+
+function barraAbas(){ /* placeholder para consistência visual */ return ''; }
+
+function telaJogo(b){
+  if(UI.aba==='cartelas') return telaCartelas(b);
+  if(UI.aba==='conferir') return telaConferir(b);
+  return telaSortear(b);
+}
+
+function telaSortear(b){
+  const ult=b.sorteados[b.sorteados.length-1];
+  const p=ult?partes(ult,b.tipo):null;
+  const total=b.tipo;
+  let h=`
+    <div class="bolaAtual" id="bolaAtual">
+      <div class="bola ${ult?'':''}">${p ? `<div class="let">${p.let}</div><div class="num">${p.num}</div>` : `<div class="num">?</div><div class="let" style="font-size:14px;letter-spacing:.2em;color:var(--mut)">PRONTO</div>`}</div>
+      <div class="mut peq num">${b.sorteados.length} de ${total} bola${total===1?'':'s'}</div>
+    </div>
+    <div style="display:grid;gap:9px;margin-top:14px">
+      <button class="btn btn-gold" style="min-height:64px;font-size:19px" data-act="sortear" ${b.sorteados.length>=total||b.validacao?'disabled':''}>SORTEAR</button>
+      <div class="linha">
+        <button class="btn btn-s btn-sm ap" data-act="desfazer" ${b.sorteados.length?'':'disabled'}>Desfazer</button>
+        <button class="chip ap ${UI.auto?'on':''}" style="justify-content:center;min-height:44px;border-radius:12px" data-act="auto">${UI.auto?'Automático: ligado':'Automático (5s)'}</button>
+      </div>
+    </div>`;
+
+  if(b.validacao){
+    h+=`<div class="bannerBingo" style="margin-top:14px">
+      <div class="linha"><b class="serif" style="font-size:22px;color:var(--gold)">BINGO!</b><span class="ap peq">Cartela ${b.validacao.cartela} · ${esc(b.validacao.onde)} · ${b.validacao.numeros} números</span></div>
+      <div class="mut peq" style="margin-top:6px">Toque em “Nova rodada” no menu ··· para jogar de novo com as mesmas cartelas.</div>
+    </div>`;
+  }
+
+  if(b.sorteados.length){
+    const hist=[...b.sorteados].slice(-14).reverse();
+    h+=`<div class="historico" style="margin-top:16px">${hist.map((n,i)=>`<span class="mini ${i===0?'ult':''}">${n}</span>`).join('')}</div>`;
+  }
+
+  h+=`<div class="tit">Tabuleiro ${b.tipo===75?'· B I N G O':'· 1 a 90'}</div><div class="card" style="padding:12px">`;
+  const S=new Set(b.sorteados);
+  if(b.tipo===75){
+    h+=`<div class="tab75">${LETRAS.map((l,c)=>{
+      let col=`<div class="tabcol"><div class="tabLetra">${l}</div>`;
+      for(let k=1;k<=15;k++){ const n=c*15+k; col+=`<span class="cel ${S.has(n)?(n===ult?'ult':'on'):''}">${n}</span>`; }
+      return col+'</div>';
+    }).join('')}</div>`;
+  }else{
+    h+=`<div class="tab90">${Array.from({length:9},(_,c)=>{
+      let col='<div class="tabcol">';
+      for(let k=1;k<=10;k++){ const n=c*10+k; col+=`<span class="cel ${S.has(n)?(n===ult?'ult':'on'):''}">${n}</span>`; }
+      return col+'</div>';
+    }).join('')}</div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+
+function telaCartelas(b){
+  let h=`
+    <div class="card">
+      <div class="linha">
+        <div class="ap"><b>${b.cartelas.length} cartela${b.cartelas.length===1?'':'s'}</b>
+          <div class="mut peq">${b.tipo===75?'75 bolas · 5×5 com centro LIVRE':'90 bolas · 3 linhas × 9 colunas'}${b.cartelas.length?' · todas diferentes':''}</div></div>
+        <button class="btn btn-s btn-sm" style="width:auto" data-act="abrirGerar">Gerar</button>
+      </div>
+      ${b.cartelas.length?`<div class="linha" style="margin-top:12px">
+        <button class="btn btn-s btn-sm ap" data-act="imprimir">${ICO.print} Imprimir / PDF</button>
+        <button class="btn btn-s btn-sm ap" data-act="limparCartelas">Apagar todas</button>
+      </div>`:''}
+    </div>`;
+  if(!b.cartelas.length){
+    h+=`<div class="vazio"><h3>Cadê as cartelas?</h3>
+      <div class="peq">Gere 20, 50 ou 100 cartelas numeradas. Dá para imprimir (PDF) ou mandar a imagem no WhatsApp.</div>
+      <div style="margin-top:16px"><button class="btn btn-gold" data-act="abrirGerar">Gerar cartelas</button></div></div>`;
+  }else{
+    h+=`<div class="tit">Toque para ver, conferir ou compartilhar</div><div class="cartGrid">${b.cartelas.map(c=>miniCartela(b,c)).join('')}</div>`;
+    h+=`<div class="mut peq" style="margin:12px 4px 0">As cartelas ficam salvas no aparelho. As marcações douradas mostram os números já sorteados.</div>`;
+  }
+  return h;
+}
+
+function telaConferir(b){
+  const validas=cartelasComBingo(b);
+  let h=`
+    <div class="card">
+      <div class="mut peq" style="margin-bottom:8px">Padrão da rodada</div>
+      <div class="chips">${PADROES[b.tipo].map(([k,rot])=>`<button class="chip ${b.padrao===k?'on':''}" data-act="padrao" data-v="${k}">${rot}</button>`).join('')}</div>
+    </div>`;
+
+  if(b.validacao){
+    h+=`<div class="bannerBingo" style="margin-top:12px">
+      <span class="et">Bingo validado</span>
+      <h2 class="serif" style="font-size:24px;margin:10px 0 4px">Cartela ${b.validacao.cartela} — ${esc(b.validacao.onde)}</h2>
+      <div class="mut peq">${b.validacao.numeros} números sorteados · ${new Date(b.validacao.quando).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="linha" style="margin-top:12px">
+        <button class="btn btn-gold btn-sm ap" data-act="shareBingo">${ICO.share} Compartilhar card</button>
+        <button class="btn btn-s btn-sm ap" data-act="novaRodada">Nova rodada</button>
+      </div>
+    </div>`;
+  }else{
+    h+=`<div class="card" style="margin-top:12px">
+      <div class="linha"><div class="ap"><b>${b.sorteados.length} número${b.sorteados.length===1?'':'s'} sorteados</b>
+        <div class="mut peq">Padrão: ${PADRAO_ROTULO[b.padrao]}</div></div>
+        <span class="et ${validas.length?'verde':''}">${validas.length? validas.length+' com bingo':'ninguém ainda'}</span></div>
+      ${validas.length?`<div class="chips" style="margin-top:12px">${validas.map(c=>`<button class="chip on" data-act="verCartela" data-id="${c.id}">Cartela ${String(c.n).padStart(2,'0')}</button>`).join('')}</div>`:''}
+    </div>`;
+  }
+
+  h+=`<div class="tit">Conferir uma cartela</div>
+    <div class="card">
+      <div class="linha">
+        <input id="nCartela" inputmode="numeric" placeholder="Nº da cartela (ex.: 7)" class="ap">
+        <button class="btn btn-s btn-sm" style="width:auto" data-act="conferirNum">Conferir</button>
+      </div>
+      ${b.cartelas.length?`<div class="mut peq" style="margin-top:10px">O app confere automaticamente — sem “eu marquei primeiro”.</div>`:`<div class="mut peq" style="margin-top:10px">Você ainda não gerou cartelas. Vá em <b>Cartelas</b>.</div>`}
+    </div>`;
+  return h;
+}
+
+function telaAjuda(){
+  return `
+    <div class="card">
+      <span class="et">Como funciona</span>
+      <h2 class="serif" style="font-size:24px;margin:10px 0 12px">Quatro passos, zero internet</h2>
+      <div class="peq" style="line-height:1.6">
+        <b>1. Novo bingo.</b> Dê um nome (ex.: “Natal 2026”), escolha <b>75 bolas</b> (cartela B-I-N-G-O 5×5, centro LIVRE) ou <b>90 bolas</b> (cartela de 3 linhas × 9 colunas).<br>
+        <b>2. Cartelas.</b> Gere 20, 50 ou 100 cartelas numeradas, toque em <b>Imprimir / PDF</b> ou mande a imagem no WhatsApp.<br>
+        <b>3. Sorteio.</b> Toque em <b>SORTEAR</b> (ou ligue o automático de 5s). O tabuleiro mostra os números que já saíram.<br>
+        <b>4. Bingo.</b> Escolha o padrão da rodada (linha, coluna, diagonal, X, 4 cantos ou cartela cheia) e confira a cartela de quem gritou: o app valida e você compartilha o card.
+      </div>
+    </div>
+    <div class="tit">Impressão</div>
+    <div class="card peq" style="line-height:1.55">“Imprimir / PDF” abre a impressão do sistema: escolha <b>Salvar como PDF</b> no Android para guardar as cartelas, ou imprima em papel A4 (2 cartelas por página nas de 75 bolas, 3 por página nas de 90).</div>
+    <div class="tit">Privacidade e dados</div>
+    <div class="card">
+      <div class="peq" style="line-height:1.55">Os bingos, cartelas e números sorteados ficam <b>só neste aparelho</b>. Não há login nem servidor. O sorteio usa números aleatórios criptográficos do próprio celular.</div>
+      <div class="divisor"></div>
+      <div class="linha"><a href="privacidade.html" class="ap" style="font-weight:650">Política de privacidade completa</a><span class="mut">›</span></div>
+    </div>
+    <div class="tit">Sobre</div>
+    <div class="card peq" style="line-height:1.55">Bingo da Família ${VERSAO}. Funciona offline depois de instalado. Feito para festas, igrejas, escolas e quartel.</div>
+    <div class="rodape">Bingo da Família ${VERSAO} · <a href="privacidade.html">privacidade</a></div>`;
+}
+
+/* ── render ── */
+function render(){
+  desenhaTopo(); desenhaBarra();
+  const v=$('#vista'), b=bAtual();
+  if(UI.view==='jogo' && b){ v.innerHTML=telaJogo(b); }
+  else if(UI.view==='ajuda'){ v.innerHTML=telaAjuda(); }
+  else { UI.view='home'; v.innerHTML=telaHome(); }
+  window.scrollTo(0,0);
+}
+
+/* ── sheet ── */
+function abrirSheet(html){ $('#sheetConteudo').innerHTML='<div class="puxa"></div>'+html; $('#sheet').hidden=false; }
+function fecharSheet(){ $('#sheet').hidden=true; UI.sheet=null; }
+
+function sheetNovo(){
+  abrirSheet(`
+    <b>Novo bingo</b>
+    <div class="mut peq" style="margin:6px 0 12px">Escolha o tipo de cartela. Dá para gerar as cartelas depois.</div>
+    <input id="novoNome" placeholder="Nome (ex.: Natal 2026)" maxlength="40" autocomplete="off">
+    <div class="tit" style="margin:18px 2px 8px">Tipo de bingo</div>
+    <div class="dist">
+      <button class="btn btn-s" data-act="criar" data-v="75" style="justify-content:space-between;padding:0 16px">
+        <span style="text-align:left"><b>75 bolas</b><span class="mut peq" style="display:block;font-weight:500">Cartela B-I-N-G-O 5×5, centro LIVRE — a clássica</span></span><span class="et">padrão</span>
+      </button>
+      <button class="btn btn-s" data-act="criar" data-v="90" style="justify-content:space-between;padding:0 16px">
+        <span style="text-align:left"><b>90 bolas</b><span class="mut peq" style="display:block;font-weight:500">Cartela 3 linhas × 9 colunas — bingo de festa</span></span>
+      </button>
+    </div>`);
+  setTimeout(()=>{ const i=$('#novoNome'); if(i) i.focus(); }, 120);
+}
+
+function sheetGerar(){
+  const b=bAtual(); if(!b) return;
+  abrirSheet(`
+    <b>Gerar cartelas</b>
+    <div class="mut peq" style="margin:6px 0 14px">Quantas cartelas novas para “${esc(b.nome)}”? Cada uma é única.</div>
+    <div class="chips" id="chipsQtd">
+      ${[10,20,30,50,100].map(q=>`<button class="chip ${q===20?'on':''}" data-act="qtdChip" data-v="${q}">${q}</button>`).join('')}
+    </div>
+    <input id="qtdCartelas" inputmode="numeric" value="20" style="margin-top:12px" aria-label="Quantidade">
+    <button class="btn btn-gold" style="margin-top:12px" data-act="gerarCartelas">Gerar</button>
+    <div class="mut peq" style="margin-top:10px">Máximo 500 por bingo.</div>`);
+}
+
+function sheetCartela(cartelaId){
+  const b=bAtual(); const c=b.cartelas.find(x=>x.id===cartelaId); if(!c) return;
+  const st=todosStatus(b,c);
+  const rod=checa(b,c,b.padrao);
+  UI.sheet={tipo:'cartela', id:cartelaId};
+  abrirSheet(`
+    <div class="linha" style="justify-content:space-between;align-items:baseline">
+      <b class="serif" style="font-size:22px">Cartela ${String(c.n).padStart(2,'0')}</b>
+      <span class="mut peq">${b.sorteados.length} sorteados</span>
+    </div>
+    <input id="donoCartela" value="${esc(c.dono||'')}" placeholder="Nome de quem vai usar (opcional)" maxlength="24" style="margin:10px 0 12px">
+    <div class="card" style="background:var(--paper);border-color:#E7D9B4;padding:10px">${cartelaHtml(b,c)}</div>
+    <div style="margin-top:12px">
+      ${st.map(s=>`<div class="statusPad"><span class="ap">${s.rot}${s.k===b.padrao?' <span class="et" style="transform:scale(.85)">rodada</span>':''}</span>${s.ok?'<span class="ok">✓ bingo</span>':'<span class="falta num">faltam '+s.faltam+'</span>'}</div>`).join('')}
+    </div>
+    <div class="dist" style="margin-top:12px">
+      ${b.validacao ? `<div class="mut peq">Bingo já validado (cartela ${b.validacao.cartela}).</div>`
+        : rod.ok ? `<button class="btn btn-gold" data-act="validar" data-id="${c.id}">Validar BINGO desta cartela</button>`
+        : `<button class="btn btn-s" disabled>Faltam ${rod.faltam} para ${PADROES[b.tipo].find(p=>p[0]===b.padrao)[1].toLowerCase()}</button>`}
+      <div class="linha">
+        <button class="btn btn-s btn-sm ap" data-act="shareCartela" data-id="${c.id}">${ICO.share} Compartilhar</button>
+        <button class="btn btn-s btn-sm ap" style="color:var(--red)" data-act="delCartela" data-id="${c.id}">${ICO.lixo} Remover</button>
+      </div>
+    </div>`);
+  const inp=$('#donoCartela');
+  if(inp) inp.addEventListener('input', ()=>{ c.dono=inp.value.slice(0,24); salvar(); });
+}
+
+/* ── ações ── */
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
+
+function aplicarPadrao(v){
+  const b=bAtual(); if(!b||!PADROES[b.tipo].some(p=>p[0]===v)) return;
+  b.padrao=v; if(b.validacao) b.validacao=null; salvar(); render();
+}
+function validarBingo(cartelaId){
+  const b=bAtual(); const c=b.cartelas.find(x=>x.id===cartelaId); if(!b||!c) return;
+  const r=checa(b,c,b.padrao);
+  if(!r.ok){ toast('Ainda faltam '+r.faltam+' para '+PADRAO_ROTULO[b.padrao]); return; }
+  b.validacao={ cartela:c.n, padrao:b.padrao, onde:r.onde, numeros:b.sorteados.length, quando:Date.now() };
+  UI.auto=false; clearTimeout(autoTimer);
+  salvar(); fecharSheet(); render(); soltarConfete(); falarTexto('Bingo!');
+  posthog('bingo_validado',{tipo:b.tipo,padrao:b.padrao,numeros:b.sorteados.length});
+}
+
+document.addEventListener('click', ev=>{
+  const el=ev.target.closest('[data-act]'); if(!el) return;
+  const act=el.dataset.act, b=bAtual();
+  switch(act){
+    case 'ir': UI.view=el.dataset.v||'home'; render(); break;
+    case 'irHome': UI.view='home'; UI.aba='sortear'; UI.auto=false; clearTimeout(autoTimer); render(); break;
+    case 'continuar': { const x=bAtual(); if(x){ UI.view='jogo'; UI.aba='sortear'; UI.conferir=null; render(); } break; }
+    case 'abrir': DB.atual=el.dataset.id; UI.view='jogo'; UI.aba='sortear'; UI.auto=false; salvar(); render(); break;
+    case 'abrirNovo': sheetNovo(); break;
+    case 'criar': {
+      const nome=($('#novoNome') && $('#novoNome').value || '').trim();
+      const tipo=el.dataset.v==='90'?90:75;
+      novoBingo(nome||'Bingo', tipo);
+      UI.view='jogo'; UI.aba='cartelas'; fecharSheet(); render();
+      posthog('novo_bingo',{tipo});
+      break; }
+    case 'aba': UI.aba=el.dataset.v; if(UI.aba!=='sortear'){ UI.auto=false; clearTimeout(autoTimer); } render(); break;
+    case 'sortear': sortear(); break;
+    case 'desfazer': desfazer(); break;
+    case 'auto': {
+      if(UI.auto){ UI.auto=false; clearTimeout(autoTimer); render(); break; }
+      if(!b || b.validacao){ toast('Bingo validado — comece nova rodada'); break; }
+      if(b.sorteados.length>=b.tipo){ toast('Sem bolas para sortear'); break; }
+      UI.auto=true; render(); sortear();
+      break; }
+    case 'menu': {
+      abrirSheet(`<b>${esc(b.nome)}</b>
+        <div class="mut peq" style="margin:6px 0 12px">${b.tipo===75?'75 bolas':'90 bolas'} · ${b.cartelas.length} cartelas · ${b.sorteados.length} sorteados</div>
+        <div class="dist">
+          <button class="btn btn-s btn-sm" data-act="renomear">Renomear bingo</button>
+          <button class="btn btn-s btn-sm" data-act="toggleVoz">${b.voz?'Desligar voz do sorteio':'Ligar voz do sorteio'}</button>
+          <button class="btn btn-s btn-sm" data-act="novaRodada">Nova rodada (mantém cartelas)</button>
+          <button class="btn btn-s btn-sm" style="color:var(--red);border-color:rgba(228,87,46,.45)" data-act="apagarBingo">Apagar este bingo</button>
+        </div>`);
+      break; }
+    case 'renomear': {
+      abrirSheet(`<b>Nome do bingo</b><input id="edNome" value="${esc(b.nome)}" maxlength="40" style="margin:12px 0">
+        <button class="btn btn-gold btn-sm" data-act="salvarNome">Salvar</button>`);
+      break; }
+    case 'salvarNome': { b.nome=(($('#edNome')||{}).value||'').trim().slice(0,40)||'Bingo'; salvar(); fecharSheet(); render(); break; }
+    case 'toggleVoz': { b.voz=!b.voz; salvar(); fecharSheet(); render(); toast(b.voz?'Voz ligada':'Voz desligada'); break; }
+    case 'novaRodada': {
+      b.sorteados=[]; b.validacao=null; UI.auto=false; clearTimeout(autoTimer);
+      salvar(); fecharSheet(); UI.aba='sortear'; render(); toast('Nova rodada — cartelas mantidas'); break; }
+    case 'apagarBingo': {
+      fecharSheet();
+      DB.bingos=DB.bingos.filter(x=>x.id!==b.id); if(DB.atual===b.id) DB.atual=DB.bingos[0]?DB.bingos[0].id:null;
+      salvar(); UI.view='home'; render(); toast('Bingo apagado'); break; }
+    case 'fecharSheet': fecharSheet(); break;
+    case 'abrirGerar': sheetGerar(); break;
+    case 'qtdChip': {
+      const v=el.dataset.v; $('#qtdCartelas').value=v;
+      document.querySelectorAll('#chipsQtd .chip').forEach(x=>x.classList.toggle('on', x===el));
+      break; }
+    case 'gerarCartelas': {
+      const qtd=parseInt(($('#qtdCartelas')||{}).value||'20',10);
+      if(!(qtd>0)){ toast('Quantidade inválida'); break; }
+      const feitos=gerarCartelas(b, qtd);
+      salvar(); fecharSheet(); UI.aba='cartelas'; render();
+      toast(feitos+' cartela'+(feitos===1?'':'s')+' gerada'+(feitos===1?'':'s')); posthog('gerar_cartelas',{qtd:feitos,tipo:b.tipo});
+      break; }
+    case 'limparCartelas': {
+      b.cartelas=[]; if(b.validacao) b.validacao=null; salvar(); render(); toast('Cartelas apagadas'); break; }
+    case 'imprimir': imprimirCartelas(b); break;
+    case 'verCartela': sheetCartela(el.dataset.id); break;
+    case 'shareCartela': {
+      const c=b.cartelas.find(x=>x.id===el.dataset.id); if(!c) break;
+      compartilharCanvas(imagemCartela(b,c,'cartela'), 'Cartela '+c.n+' — '+b.nome+' (Bingo da Família)');
+      posthog('share_cartela',{});
+      break; }
+    case 'shareBingo': {
+      const c=b.cartelas.find(x=>x.n===b.validacao.cartela); if(!c) break;
+      compartilharCanvas(imagemCartela(b,c,'bingo'), 'BINGO! Cartela '+c.n+' — '+b.validacao.onde+' (Bingo da Família)');
+      posthog('share_bingo',{});
+      break; }
+    case 'validar': validarBingo(el.dataset.id); break;
+    case 'delCartela': {
+      b.cartelas=b.cartelas.filter(x=>x.id!==el.dataset.id);
+      if(b.validacao && !b.cartelas.some(x=>x.n===b.validacao.cartela)) b.validacao=null;
+      salvar(); fecharSheet(); render(); toast('Cartela removida'); break; }
+    case 'padrao': aplicarPadrao(el.dataset.v); break;
+    case 'conferirNum': {
+      const n=parseInt((($('#nCartela')||{}).value||'').replace(/\D/g,''),10);
+      const c=b.cartelas.find(x=>x.n===n);
+      if(!c){ toast('Cartela '+n+' não existe'); break; }
+      sheetCartela(c.id); break; }
+    case 'instalar': if(window.__instalar){ window.__instalar.prompt(); } break;
+  }
+});
+
+document.addEventListener('keydown', ev=>{
+  if(ev.key==='Enter' && ev.target && ev.target.id==='nCartela'){ const btn=document.querySelector('[data-act="conferirNum"]'); if(btn) btn.click(); }
+  if(ev.key==='Escape' && !$('#sheet').hidden) fecharSheet();
+});
+
+/* PostHog opcional */
+function posthog(evento, props){
+  if(!CONFIG.POSTHOG_KEY) return;
+  try{
+    if(!window.posthog){ window.posthog=[]; ['init','capture'].forEach(m=>{ window.posthog[m]=(...a)=>window.posthog.push([m,...a]); });
+      const s=document.createElement('script'); s.async=true; s.src=CONFIG.POSTHOG_HOST+'/static/array.js'; document.head.appendChild(s);
+      window.posthog.init(CONFIG.POSTHOG_KEY,{api_host:CONFIG.POSTHOG_HOST,capture_pageview:true}); }
+    window.posthog.capture(evento, props||{});
+  }catch(e){}
+}
+
+/* PWA */
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); window.__instalar=e; });
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* API para testes */
+window.__bingo = { DB:()=>DB, UI:()=>UI, novoBingo, sortear, checa, gerarCartelas, novaCartela75, novaCartela90, imagemCartela, validarBingo, render, bolas, rotulo, partes };
+
+render();
+
+/* atalhos do ícone (manifest.shortcuts) */
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const acao = qs.get('acao');
+  if(!acao) return;
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  if(acao==='sortear' && bAtual()){ UI.view='jogo'; UI.aba='sortear'; render(); }
+  else sheetNovo();
+})();
+</script>
+</body>
+</html>

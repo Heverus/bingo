@@ -1,0 +1,50 @@
+{
+  "packageId": "br.com.heverus.bingo",
+  "host": "heverus.github.io",
+  "name": "Bingo da Família",
+  "launcherName": "Bingo",
+  "display": "standalone",
+  "themeColor": "#0A1024",
+  "themeColorDark": "#0A1024",
+  "navigationColor": "#0A1024",
+  "navigationColorDark": "#0A1024",
+  "navigationDividerColor": "#0A1024",
+  "navigationDividerColorDark": "#0A1024",
+  "backgroundColor": "#0A1024",
+  "enableNotifications": false,
+  "startUrl": "/bingo/index.html",
+  "iconUrl": "https://heverus.github.io/bingo/icons/icon-512.png",
+  "maskableIconUrl": "https://heverus.github.io/bingo/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "/home/administrator/YT/segredos/bingo-upload.jks",
+    "alias": "bingo"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Sortear número",
+      "shortName": "Sortear",
+      "url": "/bingo/index.html?acao=sortear",
+      "chosenIconUrl": "https://heverus.github.io/bingo/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://heverus.github.io/bingo/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://heverus.github.io/bingo/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}
