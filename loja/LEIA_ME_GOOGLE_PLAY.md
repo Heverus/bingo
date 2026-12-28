@@ -24,7 +24,7 @@
 | Regerar o pacote (nova versão) | `bash tools/gerar_aab.sh` |
 
 - **Package ID:** `br.com.heverus.bingo`
-- **Versão:** 1.0.0 (versionCode 1)
+- **Versão:** 1.0.0 (versionCode 2)
 - **Chave de upload:** `~/YT/segredos/bingo-upload.jks`, alias `bingo` — senha em `~/YT/segredos/bingo-upload.pass`
 - **SHA-256 da chave de upload:** `86:EE:C6:AE:9A:FF:1D:1C:BE:D4:87:01:74:C5:08:30:9B:19:1D:14:43:47:34:3A:8D:D3:C0:EB:13:47:EF:01`
   (já publicado no `assetlinks.json` da raiz junto com o Splitit)
